@@ -1,25 +1,43 @@
 {
   "expo": {
-    "name": "fanuna-mobile",
+    "name": "Fanuna",
     "slug": "fanuna-mobile",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "monochromeImage": "./assets/android-icon-monochrome.png",
+        "backgroundColor": "#fcf4ef"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.fanuna.mobile"
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-font",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/logo2.png",
+          "imageWidth": 96,
+          "resizeMode": "contain",
+          "backgroundColor": "#fcf4ef",
+          "dark": {
+            "backgroundColor": "#111827"
+          }
+        }
+      ]
+    ],
+    "scheme": "fanuna"
   }
 }

@@ -1,0 +1,21 @@
+import { useState } from 'react';
+import { Image, View } from 'react-native';
+import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { Button, Card, Field, IconButton, Page, styles, Txt } from '../../components/ui';
+import { quantity, remove, setCoupon, useAppDispatch, useShop } from '../../store';
+import { money } from '../../lib/api';
+import { useColors } from '../../theme';
+
+export default function Cart() {
+  const state = useShop(s => ({ items: s.items, coupon: s.coupon })); const c = useColors(); const dispatch = useAppDispatch(); const [code, setCode] = useState(''); const [error, setError] = useState('');
+  const subtotal = state.items.reduce((sum, l) => sum + l.product.price * l.quantity, 0);
+  const discount = subtotal * (state.coupon === 'FANUNA15' ? .15 : state.coupon === 'WELCOME10' ? .1 : 0);
+  return <Page><Txt bold tone="primary" style={[styles.title, { textAlign: 'center' }]}>Your bag</Txt><View style={[styles.line, { alignSelf: 'center' }]} />
+    {!state.items.length ? <Card style={{ alignItems: 'center', paddingVertical: 44 }}><ShoppingBag color={c.primary} size={54} /><Txt bold tone="primary" style={styles.sectionTitle}>Your bag is empty</Txt><Txt tone="accent" style={{ textAlign: 'center' }}>Find something lovely in our collection.</Txt><Button title="Explore products" onPress={() => router.push('/products')} /></Card> : <>
+      {state.items.map(line => <Card key={line.product.id} style={{ padding: 14 }}><View style={[styles.row, { alignItems: 'flex-start' }]}><Image source={{ uri: line.product.images[0] }} style={{ width: 78, height: 90, borderRadius: 10 }} /><View style={{ flex: 1, gap: 4 }}><Txt bold tone="primary" numberOfLines={2}>{line.product.name}</Txt><Txt tone="accent" style={{ fontSize: 12 }}>{money(line.product.price)} each</Txt><Txt bold tone="accent">{money(line.product.price * line.quantity)}</Txt></View></View><View style={styles.between}><View style={[styles.row, { gap: 0, borderWidth: 1, borderColor: c.border, borderRadius: 10 }]}><IconButton label={`Decrease ${line.product.name} quantity`} disabled={line.quantity <= 1} onPress={() => dispatch(quantity({ id: line.product.id, amount: -1 }))}><Minus color={c.primary} size={17} /></IconButton><Txt bold style={{ width: 30, textAlign: 'center' }}>{line.quantity}</Txt><IconButton label={`Increase ${line.product.name} quantity`} disabled={line.quantity >= line.product.stock} onPress={() => dispatch(quantity({ id: line.product.id, amount: 1 }))}><Plus color={c.primary} size={17} /></IconButton></View><IconButton label={`Remove ${line.product.name}`} onPress={() => dispatch(remove(line.product.id))}><Trash2 color={c.danger} size={20} /></IconButton></View></Card>)}
+      <Card><Txt bold tone="primary" style={{ fontSize: 18 }}>Order summary</Txt><Field label="Have a coupon?" value={code} onChangeText={setCode} autoCapitalize="characters" placeholder="WELCOME10" error={error} /><Button title="Apply coupon" variant="outline" onPress={() => { const coupon = code.trim().toUpperCase(); if (['WELCOME10', 'FANUNA15'].includes(coupon)) { dispatch(setCoupon(coupon)); setError(''); } else setError('Invalid coupon. Try WELCOME10 or FANUNA15.'); }} />{!!state.coupon && <View style={styles.between}><Txt tone="primary" style={{ fontSize: 12 }}>{state.coupon} applied</Txt><IconButton label="Remove coupon" onPress={() => dispatch(setCoupon(''))}><Trash2 color={c.accent} size={18} /></IconButton></View>}
+        <View style={styles.between}><Txt tone="primary">Subtotal</Txt><Txt bold tone="accent">{money(subtotal)}</Txt></View>{discount > 0 && <View style={styles.between}><Txt tone="primary">Coupon discount</Txt><Txt bold tone="accent">−{money(discount)}</Txt></View>}<View style={{ height: 1, backgroundColor: c.border }} /><View style={styles.between}><Txt bold tone="primary" style={{ fontSize: 18 }}>Total</Txt><Txt bold tone="accent" style={{ fontSize: 20 }}>{money(subtotal - discount)}</Txt></View><Txt tone="muted" style={{ fontSize: 12 }}>Your bag is saved on this device. Online payment is not part of this store.</Txt><Button title="Continue shopping" onPress={() => router.push('/products')} /></Card>
+    </>}
+  </Page>;
+}

@@ -1,0 +1,4 @@
+import { Image, View } from 'react-native';
+import { Button, Card, Page, styles, TopBar, Txt } from '../components/ui';
+import { goToTab } from '../lib/nav';
+export default function About() { return <><TopBar title="About Fanuna" back /><Page><Image source={require('../../assets/logo1.png')} style={{ width: 180, height: 90, resizeMode: 'contain', alignSelf: 'center' }} /><Txt bold tone="primary" style={[styles.title, { textAlign: 'center' }]}>Made for a life well lived.</Txt><View style={[styles.line, { alignSelf: 'center' }]} /><Card><Txt tone="muted" style={{ lineHeight: 27 }}>Fanuna is a small collection of useful, beautiful things. We choose pieces for their materials, their makers, and the quiet joy they bring to everyday rituals.</Txt><Txt tone="muted">Handcrafted and personalized products, made with love and attention to detail.</Txt></Card><Button title="Explore collection" onPress={() => goToTab('/products')} /></Page></>; }
